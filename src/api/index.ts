@@ -2,6 +2,10 @@ import { RequestInit } from 'next/dist/server/web/spec-extension/request';
 
 const apiUrl = 'https://danielribamar-001-site1.itempurl.com/api/v1';
 
+// How long (in seconds) CMS responses are cached on the server before Next.js
+// fetches them again. Without this, Next 14 caches them until the next deploy.
+const CMS_REVALIDATE_SECONDS = 60;
+
 // Common function to make API calls with headers
 const makeApiCall = async <T>(
   url: string,
@@ -13,7 +17,9 @@ const makeApiCall = async <T>(
     method: method,
     headers: {
       ...headers
-    }
+    },
+    // Only cache reads; never cache writes such as the contact form
+    ...(method === 'GET' && { next: { revalidate: CMS_REVALIDATE_SECONDS } })
   };
 
   if (body) {
